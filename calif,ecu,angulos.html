@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cuaderno de matemáticas</title>
+<style>
+:root{--bg:#f7fafc;--grid:#dbe7f1;--paper:#fff;--ink:#17263c;--accent:#1c5fb8;--on:#fff;color-scheme:light;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#111a27;--grid:#1d2a3c;--paper:#182436;--ink:#e8eef6;--accent:#7db4ff;--on:#0e1a2b;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#111a27;--grid:#1d2a3c;--paper:#182436;--ink:#e8eef6;--accent:#7db4ff;--on:#0e1a2b;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,sans-serif;color:var(--ink);background:var(--bg) linear-gradient(var(--grid) 1px,transparent 1px) 0 0/24px 24px;line-height:1.5}
+main,nav{max-width:36rem;margin:auto;padding:1rem}
+nav{display:flex;flex-wrap:wrap;gap:.5rem}
+nav a{padding:.5rem .8rem;border:2px solid var(--accent);border-radius:6px;color:var(--accent);background:var(--paper);text-decoration:none}
+nav a[aria-current]{background:var(--accent);color:var(--on)}
+section{background:var(--paper);padding:1.25rem;border-left:4px solid var(--accent)}
+h1{font-family:Georgia,serif;margin-top:0}
+label{display:block;margin:.6rem 0}
+input,select,button{font:inherit;width:100%;padding:.55rem;border:1px solid var(--accent);border-radius:6px;background:var(--paper);color:var(--ink)}
+button{background:var(--accent);color:var(--on);cursor:pointer;margin-top:.5rem}
+output{display:block;margin-top:1rem;white-space:pre-line;font-size:1.1rem}
+[hidden]{display:none}
+</style>
+</head>
+<body>
+<nav>
+<a href="#inicio">Inicio</a><a href="#cuadraticas">Ecuaciones cuadráticas</a><a href="#areas">Áreas y perímetros</a><a href="#calificaciones">Calificaciones</a>
+</nav>
+<main>
+<section id="inicio">
+<h1>Cuaderno de matemáticas</h1>
+<p>Elige un tema en el menú: resuelve ecuaciones cuadráticas, calcula áreas y perímetros o saca el promedio de tus parciales.</p>
+</section>
+
+<section id="cuadraticas" hidden>
+<h1>Ecuaciones cuadráticas</h1>
+<p>Forma: ax² + bx + c = 0<br>Fórmula general: x = (−b ± √(b² − 4ac)) / 2a</p>
+<form id="fq">
+<label>a <input name="a" type="number" step="any" required></label>
+<label>b <input name="b" type="number" step="any" required></label>
+<label>c <input name="c" type="number" step="any" required></label>
+<button>Resolver</button>
+<output></output>
+</form>
+</section>
+
+<section id="areas" hidden>
+<h1>Áreas y perímetros</h1>
+<form id="fa">
+<label>Figura <select name="f"><option value="cuadrado">Cuadrado</option><option value="rectangulo">Rectángulo</option><option value="triangulo">Triángulo</option><option value="circulo">Círculo</option></select></label>
+<div id="medidas"></div>
+<button>Calcular</button>
+<output></output>
+</form>
+</section>
+
+<section id="calificaciones" hidden>
+<h1>Calificaciones de parciales</h1>
+<p>Escala de 0 a 10.</p>
+<form id="fc">
+<label>Primer parcial <input name="p1" type="number" min="0" max="10" step="any" required></label>
+<label>Segundo parcial <input name="p2" type="number" min="0" max="10" step="any" required></label>
+<label>Tercer parcial <input name="p3" type="number" min="0" max="10" step="any" required></label>
+<label>Mínima para aprobar <input name="min" type="number" min="0" max="10" step="any" value="6" required></label>
+<button>Calcular promedio</button>
+<output></output>
+</form>
+</section>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const n=x=>+x.toFixed(2);
+
+function mostrar(){
+  const ids=['inicio','cuadraticas','areas','calificaciones'];
+  const actual=ids.includes(location.hash.slice(1))?location.hash.slice(1):'inicio';
+  ids.forEach(id=>document.getElementById(id).hidden=id!==actual);
+  document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+actual?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+  scrollTo(0,0);
+}
+addEventListener('hashchange',mostrar);mostrar();
+
+function enviar(id,fn){
+  const f=$(id);
+  f.onsubmit=e=>{e.preventDefault();f.querySelector('output').textContent=fn(Object.fromEntries(new FormData(f)))};
+}
+
+enviar('#fq',d=>{
+  const a=+d.a,b=+d.b,c=+d.c;
+  if(a===0)return 'El valor de a no puede ser 0 en una ecuación cuadrática.';
+  const D=b*b-4*a*c,r=-b/(2*a),s=Math.sqrt(Math.abs(D))/Math.abs(2*a);
+  let t='Discriminante: '+n(D)+'\n';
+  if(D>0)t+='Dos soluciones reales:\nx₁ = '+n(r+s)+'\nx₂ = '+n(r-s);
+  else if(D===0)t+='Una solución doble:\nx = '+n(r);
+  else t+='Dos soluciones complejas:\nx₁ = '+n(r)+' + '+n(s)+'i\nx₂ = '+n(r)+' − '+n(s)+'i';
+  return t;
+});
+
+const figuras={
+  cuadrado:[['Lado'],l=>[l*l,4*l]],
+  rectangulo:[['Base','Altura'],(b,h)=>[b*h,2*(b+h)]],
+  triangulo:[['Lado A (base)','Lado B','Lado C'],(a,b,c)=>{
+    if(a+b<=c||a+c<=b||b+c<=a)return null;
+    const s=(a+b+c)/2;
+    return [Math.sqrt(s*(s-a)*(s-b)*(s-c)),a+b+c];
+  }],
+  circulo:[['Radio'],r=>[Math.PI*r*r,2*Math.PI*r]]
+};
+const sel=$('#fa select');
+function campos(){
+  $('#medidas').innerHTML=figuras[sel.value][0].map((t,i)=>`<label>${t} <input name="m${i}" type="number" min="0.000001" step="any" required></label>`).join('');
+  $('#fa output').textContent='';
+}
+sel.onchange=campos;campos();
+enviar('#fa',d=>{
+  const [nombres,calc]=figuras[d.f];
+  const r=calc(...nombres.map((_,i)=>+d['m'+i]));
+  return r?'Área: '+n(r[0])+' unidades²\nPerímetro: '+n(r[1])+' unidades':'Esos tres lados no forman un triángulo.';
+});
+
+enviar('#fc',d=>{
+  const p=(+d.p1+ +d.p2+ +d.p3)/3;
+  return 'Promedio: '+p.toFixed(2)+'\n'+(p>=+d.min?'Aprobado':'Reprobado');
+});
+</script>
+</body>
+</html>
